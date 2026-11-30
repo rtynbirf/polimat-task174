@@ -1,9 +1,3 @@
-<div align="center">
-
-<a href="https://github.com/rtynbirf/polimat-task174"><img src="banner.png" width="100%" alt="polimat-task174 — штандарт мастерской в каноне ORNAMENTAL MYTHO-REALISM"></a>
-
-</div>
-
 <!--ФОРЖ:МУЗА:НАЧАЛО-->
 <div align="center">
   <img src="https://cdn.jsdelivr.net/gh/rtynbirf/polimat-task174@main/repo-muse.svg" width="100%" alt="Муза polimat-task174: мастерская БРУТАЛ · 174, кузня ПОЛИМАТ, раунд 12 · REVE=РЕВО" />
@@ -19,8 +13,20 @@
 
 | ФАЙЛОВ | ПАПОК | КОММИТОВ | ОБНОВЛЕНО | РЕЛИЗОВ |
 |---:|---:|---:|---|---:|
-| 441 | 66 | 130 | 2026-11-28 | 1 |
+| 446 | 69 | 144 | 2026-11-30 | 1 |
 <!--ФОРЖ:ПАСПОРТ:КОНЕЦ-->
+
+# polimat-task174
+
+<div align="center">
+
+<a href="https://github.com/rtynbirf/polimat-task174"><img src="banner.png" width="100%" alt="polimat-task174 — штандарт мастерской в каноне ORNAMENTAL MYTHO-REALISM"></a>
+
+</div>
+
+
+
+
 
 # polimat-task174
 
