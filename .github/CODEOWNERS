@@ -1,0 +1,4 @@
+# CODEOWNERS тела «polimat-task174» — владельцы обязательны к ревью
+# Замер М-26: 0 живых тел без CODEOWNERS.
+*       @rtynbirf
+/.github/  @rtynbirf
