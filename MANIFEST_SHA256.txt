@@ -415,3 +415,5 @@ a4324f23ce6397364572f7c376d322d0b480e0e9e779d8cb928d99e881a54db1  external/polyt
 6489985fca9367561507a6a4b3accccaef57cd74529916ed4a135e2bda7f0ff2  external/polytask12_zakrytie_kontura/experiments/e_artifacts/e6_y_lines.txt
 02b60b3b9ed309b730abc7006e62bf07ad5b911bc8ae57c4cf001bad35819e7a  external/polytask12_zakrytie_kontura/experiments/e_artifacts/e7_out.txt
 f1245777a4cfb26dc976581df37d2f799d57a04b2a697cd00d6d016d859dedcb  external/polytask12_zakrytie_kontura/README_dolivka_yadra.md
+# ---- ОПЕРПЛАН · два направления П (ПОЛИМАТ) + М (МУЛЬТИАГЕНТ) (Task ID 19) ----
+8cbe4b5d6d24c6d206cd737a0b64e922074c8bd312281f894725bfc0a86b28eb  ОПЕРПЛАН_ПОЛИМАТ_и_РОЙ_2026-12-12.md
