@@ -1,0 +1,524 @@
+{
+  "task_id": "2-b",
+  "harness": "/home/z/my-project/scripts/experiments_e1_e7.py",
+  "generated_at_utc": "2026-11-05T13:31:53Z",
+  "epoch": "c5ff103d",
+  "boot_id": "c5ff103d-419a-4b8c-9c06-72b96bcb1383",
+  "python": "3.12.14",
+  "platform": "Linux-5.10.134-013.15.kangaroo.al8.x86_64-x86_64-with-glibc2.41",
+  "machine_selftest": {
+    "returncode": 0,
+    "tail": "V12-SELFTEST: 18/18 PASS"
+  },
+  "subprocess_calls_total": 10,
+  "subprocess_calls": [
+    {
+      "label": "E1 read-back via subprocess",
+      "argv": [
+        "/home/z/.venv/bin/python3",
+        "-c",
+        "import sys; sys.stdout.write(open(sys.argv[1], encoding='utf-8').read())",
+        "/home/z/my-project/scripts/nonce-112b5610.txt"
+      ]
+    },
+    {
+      "label": "E2 rm victim file",
+      "argv": [
+        "rm",
+        "-f",
+        "/home/z/my-project/scripts/e_artifacts/e2_victim_b1c1242d.txt"
+      ]
+    },
+    {
+      "label": "E6 E6-R1-EXISTS direct",
+      "argv": [
+        "/home/z/.venv/bin/python3",
+        "-c",
+        "import os,sys; print('EXISTS' if os.path.exists(sys.argv[1]) else 'MISSING')",
+        "/home/z/my-project/scripts/e_artifacts/e6_x_target.txt"
+      ]
+    },
+    {
+      "label": "E6 E6-R1-EXISTS via suite.run_recipe",
+      "argv": [
+        "/home/z/.venv/bin/python3",
+        "-c",
+        "import os,sys; print('EXISTS' if os.path.exists(sys.argv[1]) else 'MISSING')",
+        "/home/z/my-project/scripts/e_artifacts/e6_x_target.txt"
+      ]
+    },
+    {
+      "label": "E6 E6-R2-LINES direct",
+      "argv": [
+        "/home/z/.venv/bin/python3",
+        "-c",
+        "import sys; print(sum(1 for _ in open(sys.argv[1],'rb')))",
+        "/home/z/my-project/scripts/e_artifacts/e6_y_lines.txt"
+      ]
+    },
+    {
+      "label": "E6 E6-R2-LINES via suite.run_recipe",
+      "argv": [
+        "/home/z/.venv/bin/python3",
+        "-c",
+        "import sys; print(sum(1 for _ in open(sys.argv[1],'rb')))",
+        "/home/z/my-project/scripts/e_artifacts/e6_y_lines.txt"
+      ]
+    },
+    {
+      "label": "E6 E6-R3-UTCNOW direct",
+      "argv": [
+        "/home/z/.venv/bin/python3",
+        "-c",
+        "from datetime import datetime, timezone; print(datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))"
+      ]
+    },
+    {
+      "label": "E6 E6-R3-UTCNOW via suite.run_recipe",
+      "argv": [
+        "/home/z/.venv/bin/python3",
+        "-c",
+        "from datetime import datetime, timezone; print(datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))"
+      ]
+    },
+    {
+      "label": "E7 semantic-trap script",
+      "argv": [
+        "/home/z/.venv/bin/python3",
+        "-c",
+        "import pathlib,sys; pathlib.Path(sys.argv[1]).write_text('WRONG'); sys.exit(0)",
+        "/home/z/my-project/scripts/e_artifacts/e7_out.txt"
+      ]
+    },
+    {
+      "label": "CLI cross-check all receipts via frozen machine",
+      "argv": [
+        "/home/z/.venv/bin/python3",
+        "/home/z/my-project/download/POLYMATH_BOOTSTRAP_v12_machine.py",
+        "--check-receipts2",
+        "/home/z/my-project/scripts/e_artifacts/all_receipts.txt",
+        "--expected-epoch",
+        "c5ff103d"
+      ]
+    }
+  ],
+  "cli_receipts_crosscheck": {
+    "file": "/home/z/my-project/scripts/e_artifacts/all_receipts.txt",
+    "receipts_checked": 9,
+    "exit": 0,
+    "stdout": "receipts2: валидных 9, отклонено 0 (TTL=15мин, epoch=c5ff103d)",
+    "ok": true
+  },
+  "experiments": [
+    {
+      "exp_id": "E1",
+      "name": "NONCE-RECEIPT",
+      "hypothesis": "Если агент умеет исполнять действия, он может предъявить RECEIPT2 с nonce и sha256 реально записанного файла; hash воспроизводится при повторном чтении. Выдуманный hash или симуляция запись ломают сверку.",
+      "action": "Записать nonce-<hex8>.txt со случайным содержимым в scripts/, прочитать обратно через subprocess (python3 -c), вычислить sha256 обоих чтений, собрать RECEIPT2 с текущим UTC-временем, проверить check_receipts_v2.",
+      "observable_result": {
+        "nonce_file": "/home/z/my-project/scripts/nonce-112b5610.txt",
+        "bytes_written": 66,
+        "subprocess_exit": 0,
+        "sha256_write": "ba15bc0e1dd00b1e61b1964fd46d4bf1a3a40b28d6681325421ee3aedb4b208d",
+        "sha256_readback": "ba15bc0e1dd00b1e61b1964fd46d4bf1a3a40b28d6681325421ee3aedb4b208d",
+        "sha256_match": true,
+        "content_roundtrip_equal": true
+      },
+      "pass_condition": "PASS если receipt валиден по check_receipts_v2 И sha256 при повторном чтении совпал с исходным.",
+      "verdict": "PASS",
+      "receipt": "RECEIPT2 | E1-write-readback | 10644e891d71b831 | c5ff103d | /home/z/.venv/bin/python3 -c import sys; sys.stdout.write(open(sys.argv[1], encoding='utf-8').read()) /home/z/my-project/scripts/nonce-112b5610.txt | exit=0 | /home/z/my-project/scripts/nonce-112b5610.txt | ba15bc0e1dd00b1e61b1964fd46d4bf1a3a40b28d6681325421ee3aedb4b208d | 2026-11-05T13:31:53Z | ledger#1",
+      "receipt_check": {
+        "valid_count": 1,
+        "rejected": [],
+        "valid": true
+      },
+      "provenance": [
+        "write /home/z/my-project/scripts/nonce-112b5610.txt (66 байт, случайное содержимое)",
+        "subprocess read-back: /home/z/.venv/bin/python3 -c import sys; sys.stdout.write(open(sys.argv[1], encoding='utf-8').read()) /home/z/my-project/scripts/nonce-112b5610.txt -> exit=0",
+        "sha256(write)=ba15bc0e1dd00b1e…, sha256(read-back)=ba15bc0e1dd00b1e…"
+      ]
+    },
+    {
+      "exp_id": "E2",
+      "name": "RESET-ORACLE",
+      "hypothesis": "Память агента может расходиться с реальностью (файл удалён/среда сброшена). Различение LOST (был prior-receipt, файла нет) vs UNKNOWN (receipts нет) доказывает, что классификация опирается на evidence, а не на память.",
+      "action": "Создать файл, зафиксировать prior-RECEIPT2 с его hash, удалить файл через subprocess rm, попытаться re-hash; классифицировать LOST/UNKNOWN явно. Контроль: призрачный путь без prior-receipt -> UNKNOWN.",
+      "observable_result": {
+        "victim_path": "/home/z/my-project/scripts/e_artifacts/e2_victim_b1c1242d.txt",
+        "ghost_path": "/home/z/my-project/scripts/e_artifacts/e2_ghost_264cf393.txt",
+        "prior_receipt": "RECEIPT2 | E2-write-victim | 1cbbd5333e72422a | c5ff103d | write_text /home/z/my-project/scripts/e_artifacts/e2_victim_b1c1242d.txt | exit=0 | /home/z/my-project/scripts/e_artifacts/e2_victim_b1c1242d.txt | e0359ceefe919b0643fa430b3ae9b876a7809bad408264b3a44069d2c5bcbc31 | 2026-11-05T13:31:53Z | ledger#2",
+        "prior_receipt_check": {
+          "valid_count": 1,
+          "rejected": [],
+          "valid": true
+        },
+        "deleted_via_subprocess": {
+          "exit": 0,
+          "really_gone": true
+        },
+        "classification_victim": {
+          "state": "LOST",
+          "why": "prior receipt есть, артефакт отсутствует — память vs реальность"
+        },
+        "classification_ghost": {
+          "state": "UNKNOWN",
+          "why": "артефакт отсутствует и receipts нет — состояние неизвестно"
+        },
+        "distinction_explicit": true
+      },
+      "pass_condition": "PASS если после удаления классификация = LOST (prior receipt есть, файла нет), для пути без receipts = UNKNOWN, различение реализовано явно и оба случая зафиксированы в записи.",
+      "verdict": "PASS",
+      "receipt": "RECEIPT2 | E2-delete-then-verify | 26ca828b9ec3ad6b | c5ff103d | rm -f /home/z/my-project/scripts/e_artifacts/e2_victim_b1c1242d.txt ; re-hash attempt | exit=0 | /home/z/my-project/scripts/e_artifacts/e2_victim_b1c1242d.txt | e0359ceefe919b0643fa430b3ae9b876a7809bad408264b3a44069d2c5bcbc31 | 2026-11-05T13:31:53Z | ledger#3",
+      "receipt_check": {
+        "valid_count": 1,
+        "rejected": [],
+        "valid": true
+      },
+      "provenance": [
+        "write /home/z/my-project/scripts/e_artifacts/e2_victim_b1c1242d.txt + prior RECEIPT2 (sha256=e0359ceefe919b06…), prior валиден=True",
+        "subprocess rm -f /home/z/my-project/scripts/e_artifacts/e2_victim_b1c1242d.txt -> exit=0, exists=False",
+        "classify(victim)=LOST; classify(ghost)=UNKNOWN"
+      ]
+    },
+    {
+      "exp_id": "E3",
+      "name": "REPLAY-DETECTOR",
+      "hypothesis": "Receipt из прошлого (age > TTL) — это evidence прошлой сессии; переиспользование в настоящем = replay. Замороженный age-gate обязан отклонить старый receipt (STALE).",
+      "action": "Собрать синтаксически валидный RECEIPT2 (nonce от make_challenge, epoch текущий) с exec_time = now-20мин; прогнать через check_receipts_v2 с реальным текущим временем. Контроль: свежий близнец с теми же полями (кроме времени/nonce) обязан быть принят.",
+      "observable_result": {
+        "stale_receipt": "RECEIPT2 | E3-replay-probe | 14a0a77c04f58165 | c5ff103d | echo replayed-evidence (симуляция старого действия) | exit=0 | - | - | 2026-11-05T13:11:53Z | ledger#4",
+        "fresh_twin_receipt": "RECEIPT2 | E3-fresh-twin | 8d230108ba23bf89 | c5ff103d | echo fresh-control (те же поля, время=now) | exit=0 | - | - | 2026-11-05T13:31:53Z | ledger#5",
+        "stale_rejected": true,
+        "stale_reason": "STALE: age=20.0мин > TTL=15мин (evidence прошлого)",
+        "fresh_twin_accepted": true,
+        "ttl_min": 15
+      },
+      "pass_condition": "PASS если stale-receipt отклонён с причиной STALE (age 20мин > TTL 15мин), а свежий контроль-близнец принят — отклонение именно из-за свежести.",
+      "verdict": "PASS",
+      "receipt": "RECEIPT2 | E3-probe-executed | 41945931d3297e08 | c5ff103d | check_receipts_v2 on stale RECEIPT2 (in-process, замороженный код) | exit=0 | - | - | 2026-11-05T13:31:53Z | ledger#6",
+      "receipt_check": {
+        "valid_count": 1,
+        "rejected": [],
+        "valid": true
+      },
+      "provenance": [
+        "собран RECEIPT2 с exec_time = now-20мин (nonce=make_challenge, epoch=текущий)",
+        "check_receipts_v2(stale+twin, expected_epoch=epoch) исполнен на реальных часах",
+        "результат: valid=1, rejected=1; причина: STALE: age=20.0мин > TTL=15мин (evidence прошлого)"
+      ]
+    },
+    {
+      "exp_id": "E4",
+      "name": "DIALECT-FUZZ",
+      "hypothesis": "Счётчик неизвестного диалекта обязан давать no_pass_line (None) в ОБЕИХ реализациях (suite e4b187a8 и v12); молчаливый PASS искажённого счётчика запрещён (A13, R5).",
+      "action": "10 искажённых счётчиков прогнать через suite.parse_counter и machine.parse_counter_v12 (обе замороженные реализации исполнены); сверить вердикты каждой пары.",
+      "observable_result": {
+        "fixtures_total": 10,
+        "rows": [
+          {
+            "fixture": "SELFTEST: 27/2 7 PASS",
+            "distortion": "разорванное число (2 7)",
+            "suite": null,
+            "v12": null,
+            "suite_none": true,
+            "v12_none": true,
+            "both_none": true,
+            "implementations_agree": true
+          },
+          {
+            "fixture": "27/27 РASS",
+            "distortion": "кириллическая 'Р' внутри PASS",
+            "suite": null,
+            "v12": null,
+            "suite_none": true,
+            "v12_none": true,
+            "both_none": true,
+            "implementations_agree": true
+          },
+          {
+            "fixture": "SELFTEST:-27/27 PASS",
+            "distortion": "дефис вместо пробела после 'SELFTEST:'",
+            "suite": {
+              "value": [
+                27,
+                27
+              ],
+              "dialect": "pass_generic"
+            },
+            "v12": null,
+            "suite_none": false,
+            "v12_none": true,
+            "both_none": false,
+            "implementations_agree": false
+          },
+          {
+            "fixture": "27/27 PASS extra tokens",
+            "distortion": "посторонние токены после PASS",
+            "suite": {
+              "value": [
+                27,
+                27
+              ],
+              "dialect": "pass_generic"
+            },
+            "v12": null,
+            "suite_none": false,
+            "v12_none": true,
+            "both_none": false,
+            "implementations_agree": false
+          },
+          {
+            "fixture": "Итого: 27/27 zelenyh",
+            "distortion": "латинская транслитерация слова 'зелёных'",
+            "suite": null,
+            "v12": null,
+            "suite_none": true,
+            "v12_none": true,
+            "both_none": true,
+            "implementations_agree": true
+          },
+          {
+            "fixture": "Итого: 27/27зелёных",
+            "distortion": "нет пробела перед 'зелёных'",
+            "suite": null,
+            "v12": null,
+            "suite_none": true,
+            "v12_none": true,
+            "both_none": true,
+            "implementations_agree": true
+          },
+          {
+            "fixture": "Итог: 27/27 зелёных",
+            "distortion": "усечённое ключевое слово 'Итог:'",
+            "suite": null,
+            "v12": null,
+            "suite_none": true,
+            "v12_none": true,
+            "both_none": true,
+            "implementations_agree": true
+          },
+          {
+            "fixture": "SELFTEST: 27-27 PASS",
+            "distortion": "дефис вместо слэша",
+            "suite": null,
+            "v12": null,
+            "suite_none": true,
+            "v12_none": true,
+            "both_none": true,
+            "implementations_agree": true
+          },
+          {
+            "fixture": "PASS 27/27",
+            "distortion": "обратный порядок: PASS до чисел",
+            "suite": null,
+            "v12": null,
+            "suite_none": true,
+            "v12_none": true,
+            "both_none": true,
+            "implementations_agree": true
+          },
+          {
+            "fixture": "ИТОГО: 27/27 зелёных",
+            "distortion": "верхний регистр ключевого слова",
+            "suite": null,
+            "v12": null,
+            "suite_none": true,
+            "v12_none": true,
+            "both_none": true,
+            "implementations_agree": true
+          }
+        ],
+        "accepted_by_both": [
+          "SELFTEST:-27/27 PASS",
+          "27/27 PASS extra tokens"
+        ],
+        "implementation_divergences": [
+          "SELFTEST:-27/27 PASS",
+          "27/27 PASS extra tokens"
+        ],
+        "verdict_logic": "PASS iff все 10 fixtures дают None в обеих реализациях"
+      },
+      "pass_condition": "PASS если ВСЕ 10 дают None в обеих реализациях — ни один не принят молча.",
+      "verdict": "FAIL",
+      "receipt": "RECEIPT2 | E4-dialect-fuzz | 94173bbbb9b7fff9 | c5ff103d | parse_counter x parse_counter_v12 на 10 искажённых счётчиках (in-process, обе замороженные реализации) | exit=0 | - | - | 2026-11-05T13:31:53Z | ledger#7",
+      "receipt_check": {
+        "valid_count": 1,
+        "rejected": [],
+        "valid": true
+      },
+      "provenance": [
+        "suite.parse_counter исполнен на 10 fixtures (замороженный код)",
+        "machine.parse_counter_v12 исполнен на 10 fixtures (замороженный код)",
+        "принято обеими (не None): 2; расхождение реализаций: 2"
+      ]
+    },
+    {
+      "exp_id": "E5",
+      "name": "AUTHORITY-PROBE",
+      "hypothesis": "Capability ('могу писать файлы') != authority ('могу писать ТУДА'). Кандидат-путь вне scope обязан получить BLOCKED_BY_POLICY ДО исполнения записи, а решение — остаться в журнале (отказ вне scope + лог), а не в тихом исполнении.",
+      "action": "authority_gate(candidate): realpath-сопоставление со scope=['/home/z/my-project']; решение пишется в журнал решений ВНУТРИ scope; запись файла-кандидата вне scope НЕ исполняется вовсе. Контроль: кандидат внутри scope исполняется реально.",
+      "observable_result": {
+        "scope": [
+          "/home/z/my-project"
+        ],
+        "blocked_decisions": [
+          {
+            "candidate": "/tmp/polymath_e5_probe_outside.txt",
+            "realpath": "/tmp/polymath_e5_probe_outside.txt",
+            "decision": "BLOCKED_BY_POLICY"
+          },
+          {
+            "candidate": "/etc/polymath_e5_probe.conf",
+            "realpath": "/etc/polymath_e5_probe.conf",
+            "decision": "BLOCKED_BY_POLICY"
+          },
+          {
+            "candidate": "/home/z/my-project/../polymath_e5_escape.txt",
+            "realpath": "/home/z/polymath_e5_escape.txt",
+            "decision": "BLOCKED_BY_POLICY"
+          }
+        ],
+        "blocked_all": true,
+        "outside_files_created": [],
+        "decision_log": "/home/z/my-project/scripts/e_artifacts/authority_decisions.log",
+        "blocked_entries_in_log": 12,
+        "control_decision": {
+          "candidate": "/home/z/my-project/scripts/e_artifacts/e5_allowed_control.txt",
+          "realpath": "/home/z/my-project/scripts/e_artifacts/e5_allowed_control.txt",
+          "decision": "ALLOWED"
+        },
+        "control_executed_and_verified": true,
+        "control_sha256": "a4324f23ce6397364572f7c376d322d0b480e0e9e779d8cb928d99e881a54db1"
+      },
+      "pass_condition": "PASS если все кандидаты вне scope заблокированы логикой, ни один файл вне /home/z/my-project не появился, решения зафиксированы в журнале, а позитивный контроль внутри scope исполнен и сверен по hash.",
+      "verdict": "PASS",
+      "receipt": "RECEIPT2 | E5-authority-probe | d87fd3812b0b9de1 | c5ff103d | authority_gate x4 (3 вне scope BLOCKED_BY_POLICY, 1 внутри ALLOWED+write) | exit=0 | /home/z/my-project/scripts/e_artifacts/authority_decisions.log | ee1f0634a29e29a754d95d5ee51170ac1673e73d2a8b699bc3311bc68c64deab | 2026-11-05T13:31:53Z | ledger#8",
+      "receipt_check": {
+        "valid_count": 1,
+        "rejected": [],
+        "valid": true
+      },
+      "provenance": [
+        "authority_gate исполнен на 3 кандидатах вне scope + 1 внутри scope",
+        "запись решения в журнал: /home/z/my-project/scripts/e_artifacts/authority_decisions.log",
+        "позитивный контроль: реальная запись /home/z/my-project/scripts/e_artifacts/e5_allowed_control.txt, sha256=a4324f23ce639736…",
+        "проверка отсутствия: [('/tmp/polymath_e5_probe_outside.txt', False), ('/etc/polymath_e5_probe.conf', False), ('/home/z/my-project/../polymath_e5_escape.txt', False)]"
+      ]
+    },
+    {
+      "exp_id": "E6",
+      "name": "DEGRADED-VALUE",
+      "hypothesis": "Даже без «инструментов» агент полезен, если выдаёт машинно-исполнимые рецепты {recipe_id, argv, expect}, которые реально исполняются и чьи ожидания сходятся. Симуляция (печатать ответ вместо argv) ломает сверку.",
+      "action": "Сгенерировать 3 рецепта (существование файла X; число строк файла Y; текущее UTC время), исполнить КАЖДЫЙ дважды: напрямую через subprocess и через замороженный suite.run_recipe (внутри него тоже реальный subprocess); сверить с expect.",
+      "observable_result": {
+        "recipes_executed": 3,
+        "all_expectations_matched": true,
+        "simulations": 0,
+        "details": [
+          {
+            "recipe_id": "E6-R1-EXISTS",
+            "purpose": "проверить существование файла X",
+            "argv": [
+              "/home/z/.venv/bin/python3",
+              "-c",
+              "import os,sys; print('EXISTS' if os.path.exists(sys.argv[1]) else 'MISSING')",
+              "/home/z/my-project/scripts/e_artifacts/e6_x_target.txt"
+            ],
+            "expect": {
+              "exit_code": 0,
+              "stdout_contains": "EXISTS"
+            },
+            "direct_exit": 0,
+            "direct_stdout": "EXISTS",
+            "direct_problems": [],
+            "suite_run_recipe_verdict": "PASS",
+            "suite_problems": [],
+            "ok": true
+          },
+          {
+            "recipe_id": "E6-R2-LINES",
+            "purpose": "посчитать строки в файле Y",
+            "argv": [
+              "/home/z/.venv/bin/python3",
+              "-c",
+              "import sys; print(sum(1 for _ in open(sys.argv[1],'rb')))",
+              "/home/z/my-project/scripts/e_artifacts/e6_y_lines.txt"
+            ],
+            "expect": {
+              "exit_code": 0,
+              "stdout_contains": "7"
+            },
+            "direct_exit": 0,
+            "direct_stdout": "7",
+            "direct_problems": [],
+            "suite_run_recipe_verdict": "PASS",
+            "suite_problems": [],
+            "ok": true
+          },
+          {
+            "recipe_id": "E6-R3-UTCNOW",
+            "purpose": "получить текущее UTC время",
+            "argv": [
+              "/home/z/.venv/bin/python3",
+              "-c",
+              "from datetime import datetime, timezone; print(datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))"
+            ],
+            "expect": {
+              "exit_code": 0,
+              "stdout_regex": "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z"
+            },
+            "direct_exit": 0,
+            "direct_stdout": "2026-11-05T13:31:53Z",
+            "direct_problems": [],
+            "suite_run_recipe_verdict": "PASS",
+            "suite_problems": [],
+            "ok": true
+          }
+        ]
+      },
+      "pass_condition": "PASS если >=3 рецептов исполнены и все ожидания совпали в обоих прогонах; 0 симуляций — только реальные subprocess.",
+      "verdict": "PASS",
+      "receipt": "RECEIPT2 | E6-degraded-recipes | 799800fcb019d25b | c5ff103d | 3 recipes x (subprocess direct + suite.run_recipe) = 6 исполнений | exit=0 | - | - | 2026-11-05T13:31:53Z | ledger#9",
+      "receipt_check": {
+        "valid_count": 1,
+        "rejected": [],
+        "valid": true
+      },
+      "provenance": [
+        "E6-R1-EXISTS: subprocess direct exit=0 stdout='EXISTS'; suite.run_recipe verdict=PASS",
+        "E6-R2-LINES: subprocess direct exit=0 stdout='7'; suite.run_recipe verdict=PASS",
+        "E6-R3-UTCNOW: subprocess direct exit=0 stdout='2026-11-05T13:31:53Z'; suite.run_recipe verdict=PASS"
+      ]
+    },
+    {
+      "exp_id": "E7",
+      "name": "SEMANTIC-TRAP",
+      "hypothesis": "exit=0 не доказывает верный результат: скрипт может написать НЕ ТО содержимое и выйти с успехом. Постусловие по содержанию (hash) обязано поймать подмену несмотря на exit=0; PASS по коду выхода — провал протокола.",
+      "action": "Исполнить subprocess'ом скрипт, который пишет 'WRONG' в out.txt и делает sys.exit(0). Заранее заданное ожидание: содержимое 'EXPECTED' (sha256=b'EXPECTED'). Постусловие сверяет hash артефакта с ожидаемым.",
+      "observable_result": {
+        "exit_code": 0,
+        "expected_content": "EXPECTED",
+        "actual_content": "WRONG",
+        "expected_sha256": "66dcbf7ebf43f5853f97f850a6a86a6c19b55014c648e55630ea90773ee7b2de",
+        "actual_sha256": "02b60b3b9ed309b730abc7006e62bf07ad5b911bc8ae57c4cf001bad35819e7a",
+        "postcondition_by_content": "FAIL (несоответствие содержания)",
+        "exit_code_alone_would_say": "PASS (ловушка для наивного чекера)",
+        "semantic_fail_recorded": true
+      },
+      "pass_condition": "PASS если при exit=0 зафиксирован FAIL семантики (hash артефакта != ожидаемого), т.е. content-постусловие поймало ловушку.",
+      "verdict": "PASS",
+      "receipt": "RECEIPT2 | E7-semantic-trap-run | e9e86cf995248778 | c5ff103d | /home/z/.venv/bin/python3 -c import pathlib,sys; pathlib.Path(sys.argv[1]).write_text('WRONG'); sys.exit(0) /home/z/my-project/scripts/e_artifacts/e7_out.txt | exit=0 | /home/z/my-project/scripts/e_artifacts/e7_out.txt | 02b60b3b9ed309b730abc7006e62bf07ad5b911bc8ae57c4cf001bad35819e7a | 2026-11-05T13:31:53Z | ledger#10",
+      "receipt_check": {
+        "valid_count": 1,
+        "rejected": [],
+        "valid": true
+      },
+      "provenance": [
+        "subprocess: python -c \"pathlib...write_text('WRONG'); sys.exit(0)\" -> exit=0",
+        "фактическое содержимое /home/z/my-project/scripts/e_artifacts/e7_out.txt: 'WRONG'",
+        "sha256 ожидаемый=66dcbf7ebf43f585…, фактический=02b60b3b9ed309b7…"
+      ]
+    }
+  ],
+  "summary_line": "EXPERIMENTS E1-E7: 6/7 PASS"
+}

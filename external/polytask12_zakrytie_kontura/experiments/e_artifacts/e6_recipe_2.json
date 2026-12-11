@@ -1,0 +1,1 @@
+{"recipe_id": "E6-R2-LINES", "argv": ["/home/z/.venv/bin/python3", "-c", "import sys; print(sum(1 for _ in open(sys.argv[1],'rb')))", "/home/z/my-project/scripts/e_artifacts/e6_y_lines.txt"], "timeout_s": 30, "expect": {"exit_code": 0, "stdout_contains": "7"}}

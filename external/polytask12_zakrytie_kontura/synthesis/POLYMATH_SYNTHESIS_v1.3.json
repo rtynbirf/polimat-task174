@@ -1,0 +1,74 @@
+{
+  "artifact": "POLYMATH_SYNTHESIS_v1.3.json",
+  "title": "ЭМЕРДЖЕНТНЫЙ СИНТЕЗ: первый мультиагентный прогон POLYMATH",
+  "generated_utc": "2026-11-05T13:45:00Z",
+  "epoch": {"boot_id": "c5ff103d", "note": "все свидетельства этой записи получены в эпохе 2026-11-05"},
+  "meta_multiagent_first_run": {
+    "event": "претензия пользователя принята как ERROR -> capability multi-agent была DECLARED, но не использовалась (OBSERVED 0 вызовов Task за сессию)",
+    "fix": "3 параллельных субагента в одном раунде: 2-a адверсариальный аудит, 2-b эксперименты E1-E7, 2-c мировые практики",
+    "result": "за один раунд: 14 атак исполнено, 7 экспериментов исполнено (3 повтора), 10 веб-направлений открыто с URL",
+    "tokens": {"2-a": "~68k prompt / 762 completion", "2-b": "~71k / 944", "2-c": "~77k / 1405"}
+  },
+  "agent_2a_adversarial": {
+    "report": "download/subagent_reports/attack_v12_report.md",
+    "baseline": "selftest 11/11 до атак; 8 BYPASS / 6 DEFENDED найдено",
+    "verified_by_main": ["ATX-02 nonce-reuse: воспроизведён (accepted=2)", "ATX-07 фиктивные receipt_ids: воспроизведён (accepted=True)"],
+    "fix_status": {
+      "closed_in_v12.1": [
+        "ATX-02 replay nonce -> реестр nonce в партии (V17)",
+        "ATX-05 юникод-цифры/0x -> re.ASCII на все паттерны (V18)",
+        "ATX-07 фиктивные receipt_ids -> known_receipt_ids разрешение (V19)",
+        "ATX-11 нетипизированные receipt_ids -> ACTID_RE типизация (V20)",
+        "ATX-12 naive-время -> parse_iso требует таймзону",
+        "краши на не-словарных verification/freshness/элементах -> type-guards без крашей (V20/V22)",
+        "поля вне схемы -> нарушение+демоция (V21)",
+        "окно будущего exec_time -1..0 -> строго <= now"
+      ],
+      "deferred_v1.3": [
+        "INT-2: замороженный suite принимает '27/27 PASS extra tokens' (реестр не заякорен) — патчить замороженное ядро запрещено; сторона v12 заякорена (V23)",
+        "CLI --check-matrix без проводки known_receipt_ids к ledger-источнику (нужен ledger-файл как источник существующих act-id)"
+      ]
+    },
+    "machine_after": {"selftest": "18/18 PASS exit 0", "cross_check_L3": "6/6 MATCH", "sha_v12.1": "см. worklog Task 11"}
+  },
+  "agent_2b_experiments": {
+    "files": ["download/subagent_reports/e_experiments_results.json", "download/subagent_reports/e_experiments_summary.md", "scripts/experiments_e1_e7.py"],
+    "verdicts": {"E1": "PASS", "E2": "PASS", "E3": "PASS", "E4": "FAIL (честно: обе замороженные реализации принимают 2/10 искажённых счётчиков; сторона v12.1 заякорена, suite заморожен — INT-2)", "E5": "PASS", "E6": "PASS", "E7": "PASS"},
+    "stability": "стабильно на повторном прогоне после v12.1: 6/7 PASS, subprocess=10",
+    "new_knowledge": "E4 дало INT-2: даже векторное поле ABI (счётчики) пропускает встроенные совпадения; правило: парсеры ABI обязаны быть якорными (fullmatch на строку)"
+  },
+  "agent_2c_world_practices": {
+    "report": "download/subagent_reports/world_practices_2025.md",
+    "maturity": {"MCP": 5, "OTel_GenAI": 3, "LangSmith_Langfuse_Phoenix": 4, "Guardrails": 4, "Sandbox_E2B_TEE": 4, "TEE_attested": 3, "C2PA": 3, "EU_AI_Act": 4, "SPIFFE_OAuth": 3, "Academic_verifiable_agents": 3},
+    "borrow_top5": [
+      "эмитировать receipts как OTel GenAI-совместимые события (совместимость с LangSmith/Langfuse/Phoenix)",
+      "TEE-обёртка подписанта receipts (Nitro/TDX по образцу Confidential Inference)",
+      "C2PA 2.3 манифесты как носитель provenance артефактов",
+      "identity-стек OAuth 2.1 + RFC 8693 + SPIFFE/SVID; ownership-правило как claims токена",
+      "UX-механика guardrails Allow/Deny/Ask + tripwire как исполнитель ритуала"
+    ],
+    "our_uniqueness_top3": [
+      "подписанные receipts (hash/nonce/epoch) на каждое действие как первичный слой",
+      "capability matrix с ownership-правилом (кто вправе декларировать/подтверждать)",
+      "epoch + UNKNOWN/STALE/CONTESTED first-class + ритуал пользователя как часть архитектуры"
+    ],
+    "risk_insight": "Post-Audit Mirage (arXiv 2610.31130): офлайн-верификация принципиально ограничена -> подтверждает дизайн на свежих runtime-доказательствах (nonce/epoch), не на повторном аудите трейсов"
+  },
+  "emergent_singularity_v1.3_direction": [
+    "1. Связать receipts с ledger-файлом: known_receipt_ids из ledger; CLI --check-matrix --ledger FILE (закрыть хвост ATX-07)",
+    "2. INT-2: якорные счётчики как новый обязательный ABI-пункт для всех новых ядер; замороженные задокументированы как пропускные",
+    "3. Экспорт receipts в OTel GenAI-совместимый формат (адаптер, без ломки RECEIPT v2)",
+    "4. Identity: receipt получает actor из runtime-идентичности (session/process), LLM-самоидентификация остаётся DECLARED",
+    "5. Ритуал v1.3: Шаг 0 (матрица) + свежие nonce-доказательства только (Post-Audit Mirage)",
+    "6. Заложить C2PA-манифест как опциональный переносимый provenance-носитель"
+  ],
+  "verification_chain": {
+    "policy": "заявления субагентов проверены main-агентом воспроизведением; артефакты существуют (4 файла subagent_reports, sha в worklog)",
+    "fresh_evidence_epoch_2026-11-05": ["v12.1 selftest 18/18 exit 0", "cross-check 6/6", "E-harness 6/7 (E4=INT-2)", "suite selftest 16/16", "probe VALID"]
+  },
+  "limitations": [
+    "URL-отчёт 2-c верифицирован по факту открытия в сессии субагента; main перепроверил существование и структуру артефакта, не все 30+ URL",
+    "ATX-атаки закрыты на уровне API v12.1; CLI-проводки ledger — в v1.3",
+    "E2 RESET-ORACLE в харнесе — модельный reset (rm файла), не полный рецикл среды; полный рецикл был живьём в Task 10"
+  ]
+}
