@@ -80,3 +80,54 @@ jobs:
 
           print("RECEIPTS-OK: suite/machine/portable/checker(позитив+негатив)")
           PY
+      - name: Квитанция остатков — ядро v2 (эталон 45/45)
+        run: python3 external/polytask12_zakrytie_kontura/cores/ARCHIVARIUS_POLYMATH_v2.py --selftest
+
+      - name: Квитанция остатков — независимый верификатор v3.5.0 (эталон 81/81)
+        run: |
+          cd external/polytask12_zakrytie_kontura/cores
+          python3 verify_ARCHIVARIUS_v3.5.0.py
+
+      - name: Квитанция чекер на prompt v2 (собран из спеки v1) — позитив 63/63 + негатив
+        run: |
+          python3 - <<'PY'
+          import importlib.util, pathlib, tempfile
+
+          ROOT = pathlib.Path("external/polytask12_zakrytie_kontura/core")
+          spec2 = importlib.util.spec_from_file_location("cbp2", ROOT / "check_bootstrap_prompt.py")
+          m = importlib.util.module_from_spec(spec2)
+          spec2.loader.exec_module(m)
+          # пути чекера перенаправлены на байты репо (прецедент T15: атрибуты модуля)
+          m.PROMPT = ROOT / "POLYMAT_BOOTSTRAP_v2_PROMPT.txt"
+          m.KERNEL = ROOT / "POLYMATH_BOOTSTRAP_KERNEL.txt"
+
+          # ПОЗИТИВ (prompt v2 собран из спеки v1 — Фаза 2 П2.2)
+          res, _ = m.run_checks(m.PROMPT)
+          total = len(res)
+          passed = sum(1 for _, ok in res if ok)
+          print(f"CHECK_PROMPT v2: {passed}/{total} PASS")
+          for name, ok in res:
+              if not ok:
+                  print(f"  [FAIL] {name}")
+          assert passed == total and total == 63, f"позитив чекера v2 {passed}/{total}, эталон 63/63"
+
+          # НЕГАТИВ (репро T15 на байтах v2)
+          src = m.load_text(m.PROMPT)
+          mutated = src.replace(
+              "3. Статусы: OBSERVED/VERIFIED/INFERRED/PARTIAL/UNKNOWN/CONTESTED/STALE/REJECTED",
+              "3. Статусы (см. выше)")
+          mutated = mutated.replace(
+              "ЧАСТЬ 4 — ПРОВЕРКИ ПОЛЬЗОВАТЕЛЯ",
+              "ЧАСТЬ 4 — ПРОВЕРКИ ПОЛЬЗОВАТЕЛЯ (см. bootstrap_acceptance_suite.py)")
+          with tempfile.TemporaryDirectory() as td:
+              p = pathlib.Path(td) / "mutated_v2.txt"
+              p.write_text(mutated, encoding="utf-8")
+              nres, _ = m.run_checks(p)
+          nfails = [n for n, ok in nres if not ok]
+          print(f"NEGATIVE v2: поймано FAIL {len(nfails)} (семантика exit 1)")
+          for n in nfails:
+              print(f"  [FAIL] {n}")
+          assert nfails, "негатив v2 не поймал мутации — верификатор слеп"
+
+          print("RECEIPTS-OK v2: prompt v2 из спеки v1 — чекер позитив+негатив")
+          PY

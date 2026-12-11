@@ -1,0 +1,92 @@
+{
+  "spec_id": "POLYMATH-PROTOCOL",
+  "version": "v1",
+  "generated_utc": "2026-12-12",
+  "generated_by": "полимат-мультиагент (GLM) · ОПЕРПЛАН П+М, Фаза 2 · П2.2 · Task ID 22 (репо)",
+  "mandate": "«запускай фазу 2» (Хозяин, 2026-12-12)",
+  "supersedes": "spec/proof_envelope_spec_v0.json — v0-DRAFT остаётся в силе как ссылка на envelope-машину (SPEC_ONLY); v1 формализует ПРОТОКОЛ РЕПО поверх v0 и не отменяет его",
+  "status": "IMPLEMENTED-IN-REPO: пломбы, CONTESTED, append-only и гейт «тихий skip» исполнены в этом репозитории и покрыты живыми квитанциями (receipts); заявления о реализации ограничены этим репо",
+  "law_anchor": "rtynbirf/.github · REPOSITORY_LAW.md · PRODUCT-COMPLETION-LAW: работа завершена только тогда, когда результат работающий, проверенный и опубликованный, а доказательства доступны независимой проверке; DoD = актуальный SHA + самостоятельный аудит + артефакты прогонов",
+  "protocol": {
+    "seals": {
+      "norm": "каждое существенное утверждение несёт SHA256 своих байтов; манифест — реестр строк «<sha256>␣␣<путь от корня репо>»; секции-комментарии аддитивны, порядок строк сохраняется; пломба и байты едут одним коммитом",
+      "mechanics": [
+        "sha256sum до и после операции",
+        "Г1-дефект «пломба отстала от байтов» чинится перезапайкой in-place тем же коммитом, не удалением пломбы"
+      ],
+      "precedents": [
+        "README df2a6441→d5a61fbf (коммит 76ea8b4)",
+        "worklog 436bc87a→3a87f39b (коммиты 26a9e32/62e28e2)"
+      ],
+      "negative": "правка байтов без перезапайки = дефект Г1 класса; тихое удаление пломбы запрещено"
+    },
+    "contested": {
+      "norm": "статус CONTESTED не редактируется и не переписывается; разрешение — только ДОБАВЛЕНИЕ среды и доказательств",
+      "machine": "статусы OBSERVED/VERIFIED/INFERRED/PARTIAL/UNKNOWN/CONTESTED/STALE/REJECTED; переходы выводятся механическими правилами, не мнением",
+      "precedent": "эталон 64183f36… не воспроизводим ни на одном носителе — CONTESTED сохранён; добавлена публичная вторая среда живых байтов 78bfe466… с исполнимой квитанцией selftest 18/18 (негативы V21–V23 живые)",
+      "negative": "тихая замена CONTESTED на VERIFIED = фальсификация; добавление среды — единственный легальный переход"
+    },
+    "append_only": {
+      "norm": "журналы, манифесты и цепочки свидетельств — только добавление; исправление = новая запись; история не переписывается",
+      "objects": [
+        "worklog.md",
+        "MANIFEST_SHA256.txt (корневой)",
+        "external/*/00_MANIFEST_SHA256.txt",
+        "ledger/*.jsonl"
+      ],
+      "precedent": "маркер ядра «4. История не переписывается»; Б25-приёмка чужака — append-only акт",
+      "negative": "сквош/удаление прошлых записей без новой записи-исправления = нарушение"
+    },
+    "silent_skip_gate": {
+      "norm": "манифест-чек по рабочему дереву не эквивалентен блоб-чеку на remote; доставка без raw-сверки не считается доставленной; фаза закрывается парой квитанций (локальная клон + remote raw/API)",
+      "mechanics": [
+        "git ls-files по факту после операции",
+        "raw-сверка remote после каждого пуша: curl -L с cache-buster ?cb=<timestamp>",
+        "нет пары квитанций — фаза не закрыта"
+      ],
+      "traps": [
+        "raw-CDN держит устаревший кэш до ~5 минут — ложный FAIL после пуша; лечится cache-buster, не повторным пушем (задокументировано 2026-12-12)",
+        "кириллические пути в raw-URL требуют percent-encoding",
+        "curl без -L получает 302 вместо тела"
+      ],
+      "negative": "«тихий skip»: файл есть в дереве и в манифесте, но отсутствует на remote — гейт обязан это поймать (случай Task ID 17 носителя: 2 FAIL FETCH из-за percent-encoding)"
+    }
+  },
+  "receipts_at_head": {
+    "suite": "SELFTEST: 16/16 PASS (core/bootstrap_acceptance_suite.py)",
+    "machine": "V12-SELFTEST: 18/18 PASS, негативы V21–V23 живые (core/POLYMATH_BOOTSTRAP_v12_machine.py)",
+    "portable": "SELFTEST: 27/27 PASS (core/portable_polymath.py)",
+    "checker_v1.1": "CHECK_PROMPT: 63/63 PASS + негатив пойман (core/check_bootstrap_prompt.py → core/POLYMATH_BOOTSTRAP_v1.1_PROMPT.txt)",
+    "checker_v2": "CHECK_PROMPT: 63/63 PASS + негатив пойман (тот же чекер, пути → core/POLYMAT_BOOTSTRAP_v2_PROMPT.txt, собран из этой спеки)",
+    "core_v2": "SELFTEST: 45/45 PASS (cores/ARCHIVARIUS_POLYMATH_v2.py, байты e0db0b5b…)",
+    "verifier_v3.5.0": "INDEPENDENT VERIFY: PASS · TARGET SHA256 f9973c89… · SELFTEST: 81/81 · PROCESS ISOLATION: PASS · TARGET IMMUTABILITY DURING TEST: PASS (cores/verify_ARCHIVARIUS_v3.5.0.py)",
+    "third_environment": "CI polytask12-kernel-verification: зелёный run на пуш Фазы 2 включает квитанции остатков (v2 45/45, верификатор 81/81, чекер prompt v2 63/63)"
+  },
+  "acceptance_matrix": [
+    {
+      "claim": "долив остатков аддитивен",
+      "check": "старые пломбы линии sha256sum -c до и после",
+      "expected": "0 расхождений",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "claim": "prompt v2 собирается из спеки v1",
+      "check": "ЧАСТЬ 5 prompt v2 = формализация протокола из proof_envelope_spec_v1.json; чекер 63/63 + негатив",
+      "expected": "63/63 PASS",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "claim": "конверт переносим в чистый каталог",
+      "check": "IMPL-PORTABLE-PROOF из v0",
+      "expected": "все claim_set → expected без исходного проекта",
+      "status": "SPEC-OPEN"
+    },
+    {
+      "claim": "цепочка конвертов append-only",
+      "check": "пересчёт canonical_json_sha256 звеньев",
+      "expected": "chain verify == True",
+      "status": "SPEC-OPEN"
+    }
+  ],
+  "open_questions_v0_carried": "open_questions и next_task_by_SelfPlanner из v0 переносятся без изменений; v1 не закрывает их молчаливо"
+}
