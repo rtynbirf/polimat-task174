@@ -1,0 +1,82 @@
+name: polytask12-kernel-verification
+
+# Третья среда ядра ПОЛИМАТ (ОПЕРПЛАН П+М, Фаза 1 · П1.1; репо Task ID 20).
+# Среда 1 — носитель GLM, среда 2 — само репо (пломбы манифеста),
+# среда 3 — CI-раннер GitHub: независимый исполнитель прогоняет исполнимые
+# квитанции ядра на каждый пуш, затрагивающий линию
+# external/polytask12_zakrytie_kontura/**.
+# ПЛОМБА фазы: зелёный run + SEAL-SHA (SHA коммита) в логе + квитанции
+# 16/16 · 18/18 · 27/27 · 63/63 · негатив пойман (семантика exit 1).
+
+on:
+  push:
+    paths:
+      - 'external/polytask12_zakrytie_kontura/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kernel-receipts:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (пин с канона guardian-tripwire)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Пломба среды — SHA коммита в логе
+        run: |
+          echo "SEAL-SHA: $GITHUB_SHA"
+
+      - name: Квитанция suite (эталон 16/16)
+        run: python3 external/polytask12_zakrytie_kontura/core/bootstrap_acceptance_suite.py --selftest
+
+      - name: Квитанция machine (эталон 18/18, негативы V21–V23 живые)
+        run: python3 external/polytask12_zakrytie_kontura/core/POLYMATH_BOOTSTRAP_v12_machine.py --selftest
+
+      - name: Квитанция portable (эталон 27/27)
+        run: python3 external/polytask12_zakrytie_kontura/core/portable_polymath.py --selftest
+
+      - name: Квитанция чекер — позитив 63/63 + негатив пойман
+        run: |
+          python3 - <<'PY'
+          import importlib.util, pathlib, sys, tempfile
+
+          ROOT = pathlib.Path("external/polytask12_zakrytie_kontura/core")
+          spec = importlib.util.spec_from_file_location("cbp", ROOT / "check_bootstrap_prompt.py")
+          m = importlib.util.module_from_spec(spec)
+          spec.loader.exec_module(m)
+          # пути чекера перенаправлены на байты репо (прецедент T15: атрибуты модуля)
+          m.PROMPT = ROOT / "POLYMATH_BOOTSTRAP_v1.1_PROMPT.txt"
+          m.KERNEL = ROOT / "POLYMATH_BOOTSTRAP_KERNEL.txt"
+
+          # ПОЗИТИВ
+          res, _ = m.run_checks(m.PROMPT)
+          total = len(res)
+          passed = sum(1 for _, ok in res if ok)
+          print(f"CHECK_PROMPT: {passed}/{total} PASS")
+          for name, ok in res:
+              if not ok:
+                  print(f"  [FAIL] {name}")
+          assert passed == total and total == 63, f"позитив чекера {passed}/{total}, эталон 63/63"
+
+          # НЕГАТИВ (репро T15: 2 planted-мутации, семантика exit 1)
+          src = m.load_text(m.PROMPT)
+          mutated = src.replace(
+              "3. Статусы: OBSERVED/VERIFIED/INFERRED/PARTIAL/UNKNOWN/CONTESTED/STALE/REJECTED",
+              "3. Статусы (см. выше)")
+          mutated = mutated.replace(
+              "ЧАСТЬ 4 — ПРОВЕРКИ ПОЛЬЗОВАТЕЛЯ",
+              "ЧАСТЬ 4 — ПРОВЕРКИ ПОЛЬЗОВАТЕЛЯ (см. bootstrap_acceptance_suite.py)")
+          with tempfile.TemporaryDirectory() as td:
+              p = pathlib.Path(td) / "mutated_prompt.txt"
+              p.write_text(mutated, encoding="utf-8")
+              nres, _ = m.run_checks(p)
+          nfails = [n for n, ok in nres if not ok]
+          print(f"NEGATIVE: поймано FAIL {len(nfails)} (семантика exit 1)")
+          for n in nfails:
+              print(f"  [FAIL] {n}")
+          assert nfails, "негатив не поймал мутации — верификатор слеп"
+
+          print("RECEIPTS-OK: suite/machine/portable/checker(позитив+негатив)")
+          PY
