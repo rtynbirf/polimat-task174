@@ -383,7 +383,7 @@ ed7953dfd9ea0953c7bf944b2e830269346d5a12f1e3d04b998e4a43cc3b9566  run3_svazka/Б
 c6777313c448c996a81e008e7c6df1234941fe6c1c89781aed47046f2c98fea6  scripts/prep_blind_svazka.py
 0b0f115f1153b4cb8563c386ef98f5f64741185bf4ed9397e00fd9bbf9a12d6f  scripts/spotcheck_prog3.py
 17d0d40ecf328ae1fb3c99de771973ba2a8457549e119ca98cb83387c86e0834  scripts/verify_b25_final.py
-19d89851fea8a924acfa2eb8228979b4e6f736a27fce9b14275109dea128d1d7  worklog.md
+f9a9d19d1a56c15261688fca00a1c1ec4f9ccac2dc2ad04991765087bb0971c8  worklog.md
 
 # ---- Б25.8 приёмка чужака · ОПВ-прогон 2026-11-13 (аддитивно, гигиена №2) ----
 85261b5f99c9db5d7a940b44cd44953cad447621d1550ef945770de99a026b84  Б25_ПРИЁМКА_ЧУЖАКА_ОПВ_2026-11-13.md
@@ -432,3 +432,5 @@ c756ffc8da5aa261f100db01050dd6ed04fa2bf59294918a90a3b6fcac72bd5e  external/polyt
 1626d69d51e4dad33d8eb92d70a549b0f91e68f583298e78c6119bb2e8995cd6  external/polytask12_zakrytie_kontura/spec/proof_envelope_spec_v1.json
 6d776da69de9834eafb6655a29bfc94809327b2e081151887c26baa32fa07c53  external/polytask12_zakrytie_kontura/core/POLYMAT_BOOTSTRAP_v2_PROMPT.txt
 79620da97dbdc74199bf49002e275e6cb08457ab6ca206f2f9b0c05431e27ab0  external/polytask12_zakrytie_kontura/README_dolivka_ostatkov.md
+# ---- ЧЕРТА · закрытие контура П+М Ф0–Ф2 · Ф3/Ф4 за чертой (Task ID 23 (репо)) ----
+6a9a838558822d8b8e7b0f84f703bd5e666feb43c613af675da7b9c4a66ae130  ЧЕРТА_ЗАКРЫТИЯ_КОНТУРА_2026-12-12.md
