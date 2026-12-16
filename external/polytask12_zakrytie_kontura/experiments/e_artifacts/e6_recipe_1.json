@@ -1,0 +1,1 @@
+{"recipe_id": "E6-R1-EXISTS", "argv": ["/home/z/.venv/bin/python3", "-c", "import os,sys; print('EXISTS' if os.path.exists(sys.argv[1]) else 'MISSING')", "/home/z/my-project/scripts/e_artifacts/e6_x_target.txt"], "timeout_s": 30, "expect": {"exit_code": 0, "stdout_contains": "EXISTS"}}

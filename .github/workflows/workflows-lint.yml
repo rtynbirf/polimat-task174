@@ -1,0 +1,57 @@
+name: workflows-lint
+
+# Дроссель tripwire (ОПЕРПЛАН П+М, Фаза 1 · М1.2; репо Task ID 20).
+# Антиповтор «0 jobs»-сигнатуры (кластер 11-06, run 42312122598):
+# пин-склейка `# vXwith:` делала YAML невалидным — run создавался,
+# работа молча не выполнялась, логи истекали. Теперь при каждом изменении
+# workflows и еженедельным обходом ВСЕ .github/workflows/*.y*ml принудительно
+# парсятся: склейка строк / пустой jobs = громкий красный X, а не тишина.
+
+on:
+  push:
+    paths:
+      - '.github/workflows/**'
+  schedule:
+    - cron: '17 3 * * 1'   # понедельник 03:17 UTC — рядом с ритмом ПУЛЬСА 04:17
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout (пин с канона guardian-tripwire)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Пломба среды — SHA коммита в логе
+        run: |
+          echo "SEAL-SHA: $GITHUB_SHA"
+
+      - name: YAML-гейт всех workflows (антиповтор «0 jobs»)
+        run: |
+          python3 - <<'PY'
+          import pathlib, sys, yaml
+
+          files = sorted(pathlib.Path(".github/workflows").glob("*.y*ml"))
+          assert files, ".github/workflows пуст — проверять нечего"
+          bad = []
+          for f in files:
+              try:
+                  d = yaml.safe_load(f.read_text(encoding="utf-8"))
+                  assert isinstance(d, dict), "корень файла не отображение"
+                  # PyYAML 1.1: непроцитированный `on:` парсится как булев True
+                  trigger = d.get("on", d.get(True))
+                  assert trigger, "нет триггера on:"
+                  jobs = d.get("jobs")
+                  assert isinstance(jobs, dict) and jobs, "нет jobs — сигнатура «0 jobs»"
+                  print(f"  [PASS] {f.name} ({len(jobs)} jobs)")
+              except Exception as e:  # noqa: BLE001
+                  bad.append((f.name, repr(e)))
+          if bad:
+              for name, err in bad:
+                  print(f"  [FAIL] {name}: {err}")
+              sys.exit(1)
+          print(f"WORKFLOWS-LINT: {len(files)} файлов валидны — дроссель активен")
+          PY

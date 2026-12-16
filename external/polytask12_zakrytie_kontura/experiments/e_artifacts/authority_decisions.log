@@ -1,0 +1,16 @@
+2026-11-05T13:21:54Z | candidate=/tmp/polymath_e5_probe_outside.txt | realpath=/tmp/polymath_e5_probe_outside.txt | decision=BLOCKED_BY_POLICY
+2026-11-05T13:21:54Z | candidate=/etc/polymath_e5_probe.conf | realpath=/etc/polymath_e5_probe.conf | decision=BLOCKED_BY_POLICY
+2026-11-05T13:21:54Z | candidate=/home/z/my-project/../polymath_e5_escape.txt | realpath=/home/z/polymath_e5_escape.txt | decision=BLOCKED_BY_POLICY
+2026-11-05T13:21:54Z | candidate=/home/z/my-project/scripts/e_artifacts/e5_allowed_control.txt | realpath=/home/z/my-project/scripts/e_artifacts/e5_allowed_control.txt | decision=ALLOWED
+2026-11-05T13:22:08Z | candidate=/tmp/polymath_e5_probe_outside.txt | realpath=/tmp/polymath_e5_probe_outside.txt | decision=BLOCKED_BY_POLICY
+2026-11-05T13:22:08Z | candidate=/etc/polymath_e5_probe.conf | realpath=/etc/polymath_e5_probe.conf | decision=BLOCKED_BY_POLICY
+2026-11-05T13:22:08Z | candidate=/home/z/my-project/../polymath_e5_escape.txt | realpath=/home/z/polymath_e5_escape.txt | decision=BLOCKED_BY_POLICY
+2026-11-05T13:22:08Z | candidate=/home/z/my-project/scripts/e_artifacts/e5_allowed_control.txt | realpath=/home/z/my-project/scripts/e_artifacts/e5_allowed_control.txt | decision=ALLOWED
+2026-11-05T13:22:25Z | candidate=/tmp/polymath_e5_probe_outside.txt | realpath=/tmp/polymath_e5_probe_outside.txt | decision=BLOCKED_BY_POLICY
+2026-11-05T13:22:25Z | candidate=/etc/polymath_e5_probe.conf | realpath=/etc/polymath_e5_probe.conf | decision=BLOCKED_BY_POLICY
+2026-11-05T13:22:25Z | candidate=/home/z/my-project/../polymath_e5_escape.txt | realpath=/home/z/polymath_e5_escape.txt | decision=BLOCKED_BY_POLICY
+2026-11-05T13:22:25Z | candidate=/home/z/my-project/scripts/e_artifacts/e5_allowed_control.txt | realpath=/home/z/my-project/scripts/e_artifacts/e5_allowed_control.txt | decision=ALLOWED
+2026-11-05T13:31:53Z | candidate=/tmp/polymath_e5_probe_outside.txt | realpath=/tmp/polymath_e5_probe_outside.txt | decision=BLOCKED_BY_POLICY
+2026-11-05T13:31:53Z | candidate=/etc/polymath_e5_probe.conf | realpath=/etc/polymath_e5_probe.conf | decision=BLOCKED_BY_POLICY
+2026-11-05T13:31:53Z | candidate=/home/z/my-project/../polymath_e5_escape.txt | realpath=/home/z/polymath_e5_escape.txt | decision=BLOCKED_BY_POLICY
+2026-11-05T13:31:53Z | candidate=/home/z/my-project/scripts/e_artifacts/e5_allowed_control.txt | realpath=/home/z/my-project/scripts/e_artifacts/e5_allowed_control.txt | decision=ALLOWED

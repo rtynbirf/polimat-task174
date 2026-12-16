@@ -1,0 +1,88 @@
+{
+  "spec_id": "PORTABLE-PROOF-ENVELOPE",
+  "version": "v0-DRAFT",
+  "generated_utc": "2026-09-02",
+  "generated_by": "основной контур (runtime Super Z); задача выбрана детерминированно SelfPlanner (модуль 6a2020fb, priority 90)",
+  "status": "SPEC_ONLY: IMPLEMENTATION NONE. Любое заявление вида «envelope интегрирован» до исполнения IMPL-задачи запрещено гейтом.",
+  "meaning": "PORTABLE-PROOF — переносимый конверт, который вместе с артефактом несёт замкнутое машинное доказательство его свойств НА МОМЕНТ СНАПШОТА: что проверялось, кем, когда, с каким результатом, и как это перепроверить в чужом runtime без полного исходного проекта. Переносится не код и не вера — переносится proof-carrying состояние: артефакт + рецепты проверки + ожидания + вердикт-машина.",
+  "envelope_schema": {
+    "envelope_version": "строка версии формата конверта",
+    "artifact": {"name": "имя", "sha256": "64 hex", "size_bytes": "int", "carrier_note": "откуда байты"},
+    "snapshot": {"created_utc": "ISO-8601", "runtime": {"python": "3.x.y", "platform": "строка"}},
+    "claim_set": [{"id": "Cxx", "statement": "строка", "expected": "машиночитаемое ожидание"}],
+    "check_recipes": [{"claim_id": "Cxx", "argv": ["исполняемая команда/скрипт"], "cwd_policy": "строка", "timeout_s": "int", "parse": {"counter_regex": "реестр диалектов", "verdict_rule": "детерминированное правило"}}],
+    "verifier": {"id": "строка", "sha256": "64 hex верификатора", "independence": "не импортирует цель; subprocess; hash before/after"},
+    "verdict": {"state": "FRESH | STALE | CONTESTED | UNKNOWN", "derived_by": "механическое правило, не мнение", "pass_summary": "N/M"},
+    "chain": {"prev_envelope_sha256": "64 hex или genesis 0*64", "note": "append-only цепочка конвертов"},
+    "integrity": {"canonical_json_sha256": "хеш конверта без этого поля; каноническая сериализация sort_keys+separators"}
+  },
+  "proves": [
+    "байтовую идентичность артефакта на момент снапшота (sha256)",
+    "результат selftest в указанном runtime, в указанное время, указанным верификатором",
+    "неизменность цели во время прогона (hash before == hash after)",
+    "механику вывода вердикта (детерминированные правила, воспроизводимые третьей стороной)",
+    "tamper-evidence цепочки конвертов (любая правка записи обнаруживается)",
+    "легальность перехода состояний (машина OBSERVED/VERIFIED/UNKNOWN/CONTESTED/STALE)"
+  ],
+  "does_not_prove": [
+    "семантическую истинность содержания: целостность хеша не равна истине (формула v2 Court:385, README epistemic boundary)",
+    "интеграцию механизма в execution path: есть класс — не значит участвует (доказательство: SelfGovernor есть в 96018346 и отсутствует в f9973c89)",
+    "полноту архива/корпуса: есть архив — не значит всё доставлено (три K0-рецидива)",
+    "понимание/разумность агента",
+    "валидность на будущее: FRESH устаревает при любом изменении байтов — STALE",
+    "исторические заявления без перепрогона: proof прошлого снапшота не переносится на новый SHA"
+  ],
+  "verifier_requirements": [
+    "не импортирует проверяемую цель (процессная изоляция)",
+    "sha256 цели до и после; target_changed — отказ",
+    "subprocess с таймаутом; capture stdout/exit",
+    "реестр диалектов счётчиков (INT-1): «Итого: N/N зелёных» и «SELFTEST: N/N PASS» равноправны; незнакомый формат = no_pass_line = FAIL, молчаливый PASS запрещён",
+    "reject: exit != 0; PASS != TOTAL; отсутствие строки сводной",
+    "собственные негативные selftest верификатора",
+    "вердикт выводится только машинными правилами; вербальные основания недопустимы"
+  ],
+  "acceptance_matrix": [
+    {"claim": "самопроверка portable-ядра", "check": "python3 portable_polymath.py --selftest", "expected": "27/27 PASS, exit 0", "status": "SPEC"},
+    {"claim": "кросс-верификация ядра v3.5.0 штатным верификатором", "check": "python3 verify_ARCHIVARIUS_v3.5.0.py (cwd=download)", "expected": "INDEPENDENT VERIFY: PASS; SELFTEST: 81/81", "status": "SPEC"},
+    {"claim": "кросс-верификация portable->v3.5.0 с реестром диалектов", "check": "python3 portable_polymath.py --verify <core> (после IMPL: признание диалекта «зелёных»)", "expected": "PASS 81/81, sha до = sha после", "status": "SPEC-BLOCKED-INT1"},
+    {"claim": "конверт переносим в чистый каталог", "check": "распаковка envelope + recipes в пустой каталог; прогон рецептов", "expected": "все claim_set -> expected без доступа к исходному проекту", "status": "SPEC"},
+    {"claim": "цепочка конвертов append-only", "check": "пересчёт canonical_json_sha256 всех звеньев", "expected": "chain verify == True", "status": "SPEC"}
+  ],
+  "negative_tests_obligatory_fail": [
+    "подмена одного байта цели между hash-before и hash-after -> target_changed -> FAIL",
+    "selftest с exit != 0 -> FAIL",
+    "отсутствие строки счётчика -> no_pass_line -> FAIL",
+    "PASS != TOTAL -> FAIL",
+    "попытка VERIFIED без evidence {path, sha256} -> GateError (гейт п.7/16)",
+    "старый proof-конверт, предъявленный против изменённых байтов -> STALE, не PASS",
+    "разрыв хеш-цепи конвертов -> REJECT"
+  ],
+  "anti_stale_mechanism": [
+    "каждый VERIFIED в конверте привязан к sha256 конкретных байтов; refresh = перепрогон всех рецептов; любое расхождение -> STALE/CONTESTED",
+    "запрет переносить вердикт на другой SHA: снапшот не равен версии",
+    "машина переходов: VERIFIED->UNKNOWN запрещён; VERIFIED->STALE обязателен при изменении байтов; VERIFIED->CONTESTED при конфликте свидетельств",
+    "конверт хранит runtime-контекст: прогон в другом runtime не переписывает старый вердикт, а создаёт новый звено цепи"
+  ],
+  "dialect_registry": {
+    "INT-1": {
+      "counter_formats": ["Итого: N/N зелёных", "SELFTEST: N/N PASS"],
+      "rule": "верификатор обязан знать реестр диалектов; расширение реестра = отдельный machine-checked шаг, не правка на месте",
+      "forbidden": "патчить замороженное ядро v3.5.0 под верификатор"
+    }
+  },
+  "next_task_by_SelfPlanner": {
+    "task_id": "IMPL-PORTABLE-PROOF",
+    "acceptance": [
+      "конверт построен для portable-ядра 4619289c… и проходит собственную механическую проверку",
+      "верификатор конвертов не импортирует цель; изоляция подтверждена",
+      "все 7 негативных тестов ломаются ровно так, как предписано",
+      "конверт переносится в чистый каталог и перепроверяется там же без исходного проекта",
+      "диалект INT-1 покрыт реестром; кросс-верификация portable->v3.5.0 становится PASS без патча ядра"
+    ]
+  },
+  "open_questions": [
+    "восстановление цепочки конвертов после K0-рецидива (частичная потеря носителей): стратегия re-genesis с записью потери в журнал",
+    "место жительства envelope-машины: отдельный слой над portable-ядром или расширение ядра (не патч замороженного v3.5.0)",
+    "нужно ли включать в конверт доказательства НЕ-интеграции (негативные машинные факты вроде 0 вхождений SelfGovernor в f9973c89)"
+  ]
+}
