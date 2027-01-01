@@ -2,7 +2,7 @@
  "hologram": 1,
  "root": "05393409d291731dbd910eddfe4e16fec33ece40a1f7596a123db6d32aaa96de",
  "n": 95,
- "storage": 89,
+ "storage": 61,
  "r": 3,
  "self": {
   "name": "polimat-task174",
@@ -400,6 +400,12 @@
    "cluster": "HUB"
   },
   {
+   "name": "invariant-manifest",
+   "desc": "МАНИФЕСТ ИНВАРИАНТА · FORK 3 · v0.2.3 · CONDITIONAL PASS · seed 7170 · stdlib-only · порождение должно мочь быть опровергнутым",
+   "lang": "Python",
+   "cluster": ""
+  },
+  {
    "name": "repo-seed",
    "desc": "Зерно дома: шаблон новорождённого — мембрана+CI+закон рождения (принцип №7 канона 27). Use this template → оснащённый орган.",
    "lang": "Python",
@@ -410,6 +416,12 @@
    "desc": "⚡ СИНГУЛЯР РУМУ — Sovereign BL/GL Streaming. P2P+autopilot, NO corporate. 249 тайтлов. Держатель имени; код — веткой rumu в singulyar. (Восстановлен Полиматом из пломбы polimat-vault 2026-11-08)",
    "lang": "Python",
    "cluster": "SINGULAR"
+  },
+  {
+   "name": "runtime-protocol",
+   "desc": "Клетка роя cell-swarm: исполнимая модель динамики узла (уравнение ρ̇, GENESIS_EXEC, VOLATILE_META, CANCER_FILTER). stdlib-only, офлайн.",
+   "lang": "Python",
+   "cluster": "SWARM"
   }
  ]
 }
